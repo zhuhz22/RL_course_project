@@ -1,0 +1,58 @@
+seed: 1
+device: cuda
+task:
+  name: sphere
+  dim: 1024
+  radius: 1.0
+  sigma: 0.05
+model:
+  hidden: 384
+  depth: 3
+  time_dim: 64
+  use_norm: true
+  final_norm: false
+  norm_feature: false
+  linear_skip: true
+reward:
+  name: linear_unit
+  normalize: true
+  seed: 1234
+  penalty_lam: 0.1
+algo:
+  name: flow_grpo
+  batch_groups: 8
+  group_size: 8
+  rollout_steps: 20
+  inner_epochs: 1
+  inner_steps: 1
+  sde_eta: 0.495
+  clip_eps: 0.2
+  kl_beta: 0.01
+  grad_clip: 1.0
+  beta: 1.0
+  adaptive_weight: true
+  reward_norm: group_std
+  ema_slope: 0.005
+  ema_max: 0.5
+  guidance_norm: data_rms
+  guidance_scale: 1.0
+  trust_nu: 0.8
+  trust_delta: 1.0e-05
+  top_frac: 0.25
+  tau: 0.5
+  back_steps: 3
+train:
+  iterations: 400
+  lr: 0.0001
+  weight_decay: 0.0
+  lr_schedule: constant
+  warmup_iters: 0
+  log_every: 1
+  eval_every: 50
+  save_every: 200
+  eval_samples: 512
+  eval_steps: 40
+  eval_eta: 0.495
+  final_eval_steps: 100
+init_ckpt: outputs/pretrain_sphere_r1/seed0/ckpt_step300.pt
+output_dir: outputs/rl_underfit

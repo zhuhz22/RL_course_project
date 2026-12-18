@@ -1,0 +1,28 @@
+# Diagnostics on the final checkpoints of the main sphere matrix (seed 0).
+# Run after experiments/main_sphere.yaml completes.
+base_config: configs/rl_template.yaml
+module: diffusion_rl.run_diagnostics
+output_dir: outputs/diagnostics_main_sphere
+run:
+  gpus: [3, 4, 5, 6]
+  concurrent: 4
+  skip_existing: true
+cases:
+  - {tag: diag_linunit_grpo_s0, ckpt: outputs/rl_main/main_linunit_grpo/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_linunit_nft_s0, ckpt: outputs/rl_main/main_linunit_nft/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_linunit_art_s0, ckpt: outputs/rl_main/main_linunit_art/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_quadunit_grpo_s0, ckpt: outputs/rl_main/main_quadunit_grpo/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_quadunit_nft_s0, ckpt: outputs/rl_main/main_quadunit_nft/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_quadunit_art_s0, ckpt: outputs/rl_main/main_quadunit_art/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_cap_grpo_s0, ckpt: outputs/rl_main/main_cap_grpo/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_cap_nft_s0, ckpt: outputs/rl_main/main_cap_nft/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_cap_art_s0, ckpt: outputs/rl_main/main_cap_art/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}

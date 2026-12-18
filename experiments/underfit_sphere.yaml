@@ -1,0 +1,68 @@
+# Underfit-level ablation on the mean-shift task.
+# start from pretrain step 200 (very underfit), 300 (strong), 500 (near-converged);
+# step 400 is covered by the main matrix.
+base_config: configs/rl_template.yaml
+module: diffusion_rl.train_rl
+output_dir: outputs/rl_underfit
+run:
+  gpus: [3, 4, 5, 6]
+  concurrent: 4
+  skip_existing: true
+
+x-defaults:
+  rl: &rl
+    task.name: sphere
+    task.radius: 1.0
+    task.sigma: 0.05
+    reward.name: linear_unit
+    reward.penalty_lam: 0.1
+    algo.batch_groups: 8
+    algo.group_size: 8
+    algo.rollout_steps: 20
+    train.iterations: 400
+    train.lr: 0.0001
+    train.eval_every: 50
+    train.save_every: 200
+    train.eval_samples: 512
+    train.eval_steps: 40
+    train.final_eval_steps: 100
+  s200: &s200
+    init_ckpt: outputs/pretrain_sphere_r1/seed0/ckpt_step200.pt
+  s300: &s300
+    init_ckpt: outputs/pretrain_sphere_r1/seed0/ckpt_step300.pt
+  s500: &s500
+    init_ckpt: outputs/pretrain_sphere_r1/seed0/ckpt_step500.pt
+  grpo: &grpo
+    algo.name: flow_grpo
+    algo.kl_beta: 0.01
+  nft: &nft
+    algo.name: diffusion_nft
+    algo.beta: 1.0
+    algo.adaptive_weight: true
+    algo.ema_slope: 0.005
+    algo.ema_max: 0.5
+    algo.inner_steps: 8
+  art: &art
+    algo.name: diffusion_art
+    algo.guidance_norm: unit
+    algo.guidance_scale: 1.0
+    algo.trust_nu: 0.8
+    algo.trust_delta: 1.0e-5
+    train.lr: 0.0003
+
+cases:
+  - {tag: underfit200_grpo, seed: 0, overrides: {<<: [*rl, *s200, *grpo]}}
+  - {tag: underfit200_nft,  seed: 0, overrides: {<<: [*rl, *s200, *nft]}}
+  - {tag: underfit200_art,  seed: 0, overrides: {<<: [*rl, *s200, *art]}}
+  - {tag: underfit300_grpo, seed: 0, overrides: {<<: [*rl, *s300, *grpo]}}
+  - {tag: underfit300_grpo, seed: 1, overrides: {<<: [*rl, *s300, *grpo]}}
+  - {tag: underfit300_nft,  seed: 0, overrides: {<<: [*rl, *s300, *nft]}}
+  - {tag: underfit300_nft,  seed: 1, overrides: {<<: [*rl, *s300, *nft]}}
+  - {tag: underfit300_art,  seed: 0, overrides: {<<: [*rl, *s300, *art]}}
+  - {tag: underfit300_art,  seed: 1, overrides: {<<: [*rl, *s300, *art]}}
+  - {tag: underfit500_grpo, seed: 0, overrides: {<<: [*rl, *s500, *grpo]}}
+  - {tag: underfit500_grpo, seed: 1, overrides: {<<: [*rl, *s500, *grpo]}}
+  - {tag: underfit500_nft,  seed: 0, overrides: {<<: [*rl, *s500, *nft]}}
+  - {tag: underfit500_nft,  seed: 1, overrides: {<<: [*rl, *s500, *nft]}}
+  - {tag: underfit500_art,  seed: 0, overrides: {<<: [*rl, *s500, *art]}}
+  - {tag: underfit500_art,  seed: 1, overrides: {<<: [*rl, *s500, *art]}}

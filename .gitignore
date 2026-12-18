@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.pt
+.hf_cache/
+.hf_tmp/

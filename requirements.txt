@@ -1,0 +1,9 @@
+torch==2.5.0
+numpy>=1.26
+scipy>=1.14
+matplotlib>=3.9
+pandas>=2.2
+PyYAML>=6.0
+tensorboard>=2.18
+tqdm>=4.66
+einops>=0.8

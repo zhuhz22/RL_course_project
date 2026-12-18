@@ -1,0 +1,80 @@
+base_config: configs/rl_template.yaml
+module: diffusion_rl.train_rl
+output_dir: outputs/rl
+run:
+  gpus: [3, 4, 5, 6]
+  concurrent: 4
+  skip_existing: true
+
+cases:
+  # ---- main algorithms -------------------------------------------------
+  - tag: pilot_grpo_linunit_mild
+    seed: 0
+    overrides: &base
+      task.name: sphere
+      task.radius: 1.0
+      task.sigma: 0.05
+      reward.name: linear_unit
+      init_ckpt: outputs/pretrain_sphere_r1/seed0/ckpt_step400.pt
+      algo.batch_groups: 8
+      algo.group_size: 8
+      algo.rollout_steps: 20
+      train.iterations: 200
+      train.lr: 0.0001
+      train.eval_every: 20
+      train.save_every: 100
+      train.eval_samples: 1024
+      train.eval_steps: 40
+      train.final_eval_steps: 100
+  - tag: pilot_grpo_linunit_mild
+    seed: 1
+    overrides: *base
+  - tag: pilot_nft_linunit_mild
+    seed: 0
+    overrides: &nft
+      <<: *base
+      algo.name: diffusion_nft
+      algo.beta: 1.0
+      algo.adaptive_weight: true
+      algo.ema_slope: 0.005
+      algo.ema_max: 0.5
+  - tag: pilot_nft_linunit_mild
+    seed: 1
+    overrides: *nft
+  - tag: pilot_art_linunit_mild
+    seed: 0
+    overrides: &art
+      <<: *base
+      algo.name: diffusion_art
+      algo.guidance_norm: data_rms
+      algo.guidance_scale: 1.0
+      algo.trust_nu: 0.8
+      algo.trust_delta: 1.0e-5
+  - tag: pilot_art_linunit_mild
+    seed: 1
+    overrides: *art
+  # ---- baselines -------------------------------------------------------
+  - tag: pilot_rft_linunit_mild
+    seed: 0
+    overrides:
+      <<: *base
+      algo.name: rft
+      algo.top_frac: 0.125
+  - tag: pilot_rwr_linunit_mild
+    seed: 0
+    overrides:
+      <<: *base
+      algo.name: rwr
+      algo.tau: 0.5
+  - tag: pilot_refl_linunit_mild
+    seed: 0
+    overrides:
+      <<: *base
+      algo.name: refl
+      algo.back_steps: 4
+      train.lr: 0.00003
+  - tag: pilot_cont_linunit_mild
+    seed: 0
+    overrides:
+      <<: *base
+      algo.name: continue_pretrain

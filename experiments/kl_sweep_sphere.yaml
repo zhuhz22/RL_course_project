@@ -1,0 +1,55 @@
+# Flow-GRPO KL sweep on the mean-shift task (linear_unit + radius penalty).
+# 8 beta values x 3 seeds, 500 iterations.
+base_config: configs/rl_template.yaml
+module: diffusion_rl.train_rl
+output_dir: outputs/rl_kl
+run:
+  gpus: [3, 4, 5, 6]
+  concurrent: 4
+  skip_existing: true
+
+x-defaults:
+  rl: &rl
+    task.name: sphere
+    task.radius: 1.0
+    task.sigma: 0.05
+    init_ckpt: outputs/pretrain_sphere_r1/seed0/ckpt_step400.pt
+    reward.name: linear_unit
+    reward.penalty_lam: 0.1
+    algo.name: flow_grpo
+    algo.batch_groups: 8
+    algo.group_size: 8
+    algo.rollout_steps: 20
+    train.iterations: 500
+    train.lr: 0.0001
+    train.eval_every: 50
+    train.save_every: 500
+    train.eval_samples: 512
+    train.eval_steps: 40
+    train.final_eval_steps: 100
+
+cases:
+  - {tag: kl_b0,      seed: 0, overrides: {<<: [*rl], algo.kl_beta: 0.0}}
+  - {tag: kl_b0,      seed: 1, overrides: {<<: [*rl], algo.kl_beta: 0.0}}
+  - {tag: kl_b0,      seed: 2, overrides: {<<: [*rl], algo.kl_beta: 0.0}}
+  - {tag: kl_b0p001,  seed: 0, overrides: {<<: [*rl], algo.kl_beta: 0.001}}
+  - {tag: kl_b0p001,  seed: 1, overrides: {<<: [*rl], algo.kl_beta: 0.001}}
+  - {tag: kl_b0p001,  seed: 2, overrides: {<<: [*rl], algo.kl_beta: 0.001}}
+  - {tag: kl_b0p003,  seed: 0, overrides: {<<: [*rl], algo.kl_beta: 0.003}}
+  - {tag: kl_b0p003,  seed: 1, overrides: {<<: [*rl], algo.kl_beta: 0.003}}
+  - {tag: kl_b0p003,  seed: 2, overrides: {<<: [*rl], algo.kl_beta: 0.003}}
+  - {tag: kl_b0p006,  seed: 0, overrides: {<<: [*rl], algo.kl_beta: 0.006}}
+  - {tag: kl_b0p006,  seed: 1, overrides: {<<: [*rl], algo.kl_beta: 0.006}}
+  - {tag: kl_b0p006,  seed: 2, overrides: {<<: [*rl], algo.kl_beta: 0.006}}
+  - {tag: kl_b0p01,   seed: 0, overrides: {<<: [*rl], algo.kl_beta: 0.01}}
+  - {tag: kl_b0p01,   seed: 1, overrides: {<<: [*rl], algo.kl_beta: 0.01}}
+  - {tag: kl_b0p01,   seed: 2, overrides: {<<: [*rl], algo.kl_beta: 0.01}}
+  - {tag: kl_b0p02,   seed: 0, overrides: {<<: [*rl], algo.kl_beta: 0.02}}
+  - {tag: kl_b0p02,   seed: 1, overrides: {<<: [*rl], algo.kl_beta: 0.02}}
+  - {tag: kl_b0p02,   seed: 2, overrides: {<<: [*rl], algo.kl_beta: 0.02}}
+  - {tag: kl_b0p04,   seed: 0, overrides: {<<: [*rl], algo.kl_beta: 0.04}}
+  - {tag: kl_b0p04,   seed: 1, overrides: {<<: [*rl], algo.kl_beta: 0.04}}
+  - {tag: kl_b0p04,   seed: 2, overrides: {<<: [*rl], algo.kl_beta: 0.04}}
+  - {tag: kl_b0p1,    seed: 0, overrides: {<<: [*rl], algo.kl_beta: 0.1}}
+  - {tag: kl_b0p1,    seed: 1, overrides: {<<: [*rl], algo.kl_beta: 0.1}}
+  - {tag: kl_b0p1,    seed: 2, overrides: {<<: [*rl], algo.kl_beta: 0.1}}

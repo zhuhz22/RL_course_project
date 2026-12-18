@@ -1,0 +1,124 @@
+# Main sphere matrix: 3 rewards x 3 main algorithms (3 seeds)
+# plus reward-aware baselines (1 seed) and ReFL (3 seeds, differentiable rewards only).
+# Tuned hyperparameters as of LEDGER.md 7.3.
+base_config: configs/rl_template.yaml
+module: diffusion_rl.train_rl
+output_dir: outputs/rl_main
+run:
+  gpus: [3, 4, 5, 6]
+  concurrent: 4
+  skip_existing: true
+
+x-defaults:
+  rl: &rl
+    task.name: sphere
+    task.radius: 1.0
+    task.sigma: 0.05
+    init_ckpt: outputs/pretrain_sphere_r1/seed0/ckpt_step400.pt
+    algo.batch_groups: 8
+    algo.group_size: 8
+    algo.rollout_steps: 20
+    train.iterations: 500
+    train.lr: 0.0001
+    train.eval_every: 50
+    train.save_every: 100
+    train.eval_samples: 512
+    train.eval_steps: 40
+    train.final_eval_steps: 100
+  lin: &lin
+    reward.name: linear_unit
+    reward.penalty_lam: 0.1
+  quad: &quad
+    reward.name: quadratic_unit
+    reward.penalty_lam: 0.1
+  cap: &cap
+    reward.name: cap
+    reward.hit_frac: 0.1
+    reward.penalty_lam: 0.1
+  capnopen: &capnopen
+    reward.name: cap
+    reward.hit_frac: 0.1
+    reward.penalty_lam: 0.0
+  grpo: &grpo
+    algo.name: flow_grpo
+    algo.kl_beta: 0.01
+  nft: &nft
+    algo.name: diffusion_nft
+    algo.beta: 1.0
+    algo.adaptive_weight: true
+    algo.ema_slope: 0.005
+    algo.ema_max: 0.5
+    algo.inner_steps: 8
+  art: &art
+    algo.name: diffusion_art
+    algo.guidance_norm: unit
+    algo.guidance_scale: 1.0
+    algo.trust_nu: 0.8
+    algo.trust_delta: 1.0e-5
+    train.lr: 0.0003
+  rft: &rft
+    algo.name: rft
+    algo.top_frac: 0.125
+  rwr: &rwr
+    algo.name: rwr
+    algo.tau: 0.5
+  refl: &refl
+    algo.name: refl
+    algo.back_steps: 4
+    train.lr: 0.00003
+  cont: &cont
+    algo.name: continue_pretrain
+
+cases:
+  # ---------------- linear_unit (mean shift, smooth dense) ----------------
+  - {tag: main_linunit_grpo, seed: 0, overrides: {<<: [*rl, *lin, *grpo]}}
+  - {tag: main_linunit_grpo, seed: 1, overrides: {<<: [*rl, *lin, *grpo]}}
+  - {tag: main_linunit_grpo, seed: 2, overrides: {<<: [*rl, *lin, *grpo]}}
+  - {tag: main_linunit_nft, seed: 0, overrides: {<<: [*rl, *lin, *nft]}}
+  - {tag: main_linunit_nft, seed: 1, overrides: {<<: [*rl, *lin, *nft]}}
+  - {tag: main_linunit_nft, seed: 2, overrides: {<<: [*rl, *lin, *nft]}}
+  - {tag: main_linunit_art, seed: 0, overrides: {<<: [*rl, *lin, *art]}}
+  - {tag: main_linunit_art, seed: 1, overrides: {<<: [*rl, *lin, *art]}}
+  - {tag: main_linunit_art, seed: 2, overrides: {<<: [*rl, *lin, *art]}}
+  - {tag: main_linunit_refl, seed: 0, overrides: {<<: [*rl, *lin, *refl]}}
+  - {tag: main_linunit_refl, seed: 1, overrides: {<<: [*rl, *lin, *refl]}}
+  - {tag: main_linunit_refl, seed: 2, overrides: {<<: [*rl, *lin, *refl]}}
+  - {tag: main_linunit_rft, seed: 0, overrides: {<<: [*rl, *lin, *rft]}}
+  - {tag: main_linunit_rwr, seed: 0, overrides: {<<: [*rl, *lin, *rwr]}}
+  - {tag: main_linunit_cont, seed: 0, overrides: {<<: [*rl, *lin, *cont]}}
+
+  # ---------------- quadratic_unit (shape change, mean-neutral) ----------------
+  - {tag: main_quadunit_grpo, seed: 0, overrides: {<<: [*rl, *quad, *grpo]}}
+  - {tag: main_quadunit_grpo, seed: 1, overrides: {<<: [*rl, *quad, *grpo]}}
+  - {tag: main_quadunit_grpo, seed: 2, overrides: {<<: [*rl, *quad, *grpo]}}
+  - {tag: main_quadunit_nft, seed: 0, overrides: {<<: [*rl, *quad, *nft]}}
+  - {tag: main_quadunit_nft, seed: 1, overrides: {<<: [*rl, *quad, *nft]}}
+  - {tag: main_quadunit_nft, seed: 2, overrides: {<<: [*rl, *quad, *nft]}}
+  - {tag: main_quadunit_art, seed: 0, overrides: {<<: [*rl, *quad, *art]}}
+  - {tag: main_quadunit_art, seed: 1, overrides: {<<: [*rl, *quad, *art]}}
+  - {tag: main_quadunit_art, seed: 2, overrides: {<<: [*rl, *quad, *art]}}
+  - {tag: main_quadunit_refl, seed: 0, overrides: {<<: [*rl, *quad, *refl]}}
+  - {tag: main_quadunit_refl, seed: 1, overrides: {<<: [*rl, *quad, *refl]}}
+  - {tag: main_quadunit_refl, seed: 2, overrides: {<<: [*rl, *quad, *refl]}}
+  - {tag: main_quadunit_rft, seed: 0, overrides: {<<: [*rl, *quad, *rft]}}
+  - {tag: main_quadunit_rwr, seed: 0, overrides: {<<: [*rl, *quad, *rwr]}}
+  - {tag: main_quadunit_cont, seed: 0, overrides: {<<: [*rl, *quad, *cont]}}
+
+  # ---------------- cap (rule-based / binary, sparse) ----------------
+  - {tag: main_cap_grpo, seed: 0, overrides: {<<: [*rl, *cap, *grpo]}}
+  - {tag: main_cap_grpo, seed: 1, overrides: {<<: [*rl, *cap, *grpo]}}
+  - {tag: main_cap_grpo, seed: 2, overrides: {<<: [*rl, *cap, *grpo]}}
+  - {tag: main_cap_nft, seed: 0, overrides: {<<: [*rl, *cap, *nft]}}
+  - {tag: main_cap_nft, seed: 1, overrides: {<<: [*rl, *cap, *nft]}}
+  - {tag: main_cap_nft, seed: 2, overrides: {<<: [*rl, *cap, *nft]}}
+  - {tag: main_cap_art, seed: 0, overrides: {<<: [*rl, *cap, *art]}}
+  - {tag: main_cap_art, seed: 1, overrides: {<<: [*rl, *cap, *art]}}
+  - {tag: main_cap_art, seed: 2, overrides: {<<: [*rl, *cap, *art]}}
+  - {tag: main_cap_rft, seed: 0, overrides: {<<: [*rl, *cap, *rft]}}
+  - {tag: main_cap_rwr, seed: 0, overrides: {<<: [*rl, *cap, *rwr]}}
+  - {tag: main_cap_cont, seed: 0, overrides: {<<: [*rl, *cap, *cont]}}
+
+  # ---------------- cap without radius penalty (null-space study) ----------------
+  - {tag: main_capnopen_grpo, seed: 0, overrides: {<<: [*rl, *capnopen, *grpo]}}
+  - {tag: main_capnopen_nft, seed: 0, overrides: {<<: [*rl, *capnopen, *nft]}}
+  - {tag: main_capnopen_art, seed: 0, overrides: {<<: [*rl, *capnopen, *art]}}

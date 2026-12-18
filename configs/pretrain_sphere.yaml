@@ -1,0 +1,38 @@
+seed: 0
+device: cuda
+
+task:
+  name: sphere
+  dim: 1024
+  radius: 1.0
+  sigma: 0.05
+
+model:
+  hidden: 384
+  depth: 3
+  time_dim: 64
+  use_norm: true
+  final_norm: false
+  linear_skip: true
+
+train:
+  steps: 5000
+  batch_size: 1024
+  lr: 0.001
+  weight_decay: 0.01
+  warmup_steps: 500
+  lr_schedule: constant
+  grad_clip: 1.0
+  t_sampling: power
+  t_power: 2.0
+  loss_space: velocity
+  log_every: 50
+  eval_every: 250
+  save_every: 1000
+  eval_batch: 2048
+  eval_samples: 2048
+  eval_steps: 40
+  eval_eta: 0.5
+  save_at: [50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000]
+
+output_dir: outputs

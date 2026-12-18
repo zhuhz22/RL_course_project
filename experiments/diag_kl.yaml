@@ -1,0 +1,25 @@
+# Diagnostics on the KL-sweep final checkpoints (seed 0).
+base_config: configs/rl_template.yaml
+module: diffusion_rl.run_diagnostics
+output_dir: outputs/diagnostics_kl
+run:
+  gpus: [3, 4, 5, 6]
+  concurrent: 4
+  skip_existing: true
+cases:
+  - {tag: diag_kl_b0,     ckpt: outputs/rl_kl/kl_b0/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_kl_b0p001, ckpt: outputs/rl_kl/kl_b0p001/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_kl_b0p003, ckpt: outputs/rl_kl/kl_b0p003/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_kl_b0p006, ckpt: outputs/rl_kl/kl_b0p006/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_kl_b0p01,  ckpt: outputs/rl_kl/kl_b0p01/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_kl_b0p02,  ckpt: outputs/rl_kl/kl_b0p02/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_kl_b0p04,  ckpt: outputs/rl_kl/kl_b0p04/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
+  - {tag: diag_kl_b0p1,   ckpt: outputs/rl_kl/kl_b0p1/seed0/final.pt,
+     args: [--n_gap, "1024", --n_eval, "1024", --n_probe, "16384", --probe_steps, "3000"]}
